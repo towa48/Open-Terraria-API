@@ -32,7 +32,7 @@ All OTAPI builds support C#/lua/js scripts via plugins, however you may need to 
 
 | Variant | Status | Version | |
 | ---- | ---- | ---- | ---- |
-| Windows Server for PC | Cross platform NuGet package produced. [![OTAPI.Upcoming](https://img.shields.io/nuget/vpre/OTAPI.Upcoming?label=OTAPI.Upcoming)](https://www.nuget.org/packages/OTAPI.Upcoming/) | 1.4.2.3 | &#x2611; |
+| Windows Server for PC | Cross platform NuGet package produced. [![OTAPI.Upcoming](https://img.shields.io/nuget/vpre/OTAPI.Upcoming?label=OTAPI.Upcoming)](https://www.nuget.org/packages/OTAPI.Upcoming/) | 1.4.6.2 | &#x2611; |
 | Linux Server for PC | not required or supported | | &#x2611; |
 | MacOS Server for PC | not required or supported | | &#x2611; |
 | Windows Server for Mobile | Cross platform NuGet package produced. [![OTAPI.Upcoming.Mobile](https://img.shields.io/nuget/vpre/OTAPI.Upcoming.Mobile?label=OTAPI.Upcoming.Mobile)](https://www.nuget.org/packages/OTAPI.Upcoming.Mobile) | 1.4.0.5 | &#x2611; |
