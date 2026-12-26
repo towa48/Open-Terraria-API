@@ -1,0 +1,70 @@
+name: "CI-NuGet-GitHub"
+
+# Controls when the workflow will run
+on:
+  push:
+    branches: [ gns-natives ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+
+  Server:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [
+          {
+            name: PC,
+            patch_target: p,
+            package_path: OTAPI.PC.nupkg,
+          },
+        ]
+
+    name: ${{ matrix.profile.name }} Server
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Build the project
+        run: |
+          BASE_VERSION=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' OTAPI.Patcher/OTAPI.Patcher.csproj | head -n 1)
+          VERSION="$BASE_VERSION-arm64.${{ github.run_number }}"
+          echo "Package version: $VERSION"
+          dotnet build OTAPI.Mods.slnf -p:Version=$VERSION
+          (cd OTAPI.Patcher/bin/Debug/net9.0 && exec dotnet run -p:Version=$VERSION --project ../../../OTAPI.Patcher.csproj -patchTarget=${{ matrix.profile.patch_target }} -latest=n --framework net9.0)
+          dotnet build OTAPI.Server.Launcher.slnf -p:Version=$VERSION
+          (cd OTAPI.Server.Launcher/bin/Debug/net9.0 && exec dotnet OTAPI.Server.Launcher.dll -test-init)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.profile.name }} NuGet Package
+          path: OTAPI.Patcher/bin/Debug/net9.0/${{ matrix.profile.package_path }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.profile.name }} Binaries
+          path: |
+            OTAPI.Patcher/bin/Debug/net9.0/artifact-*/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.profile.name }} Wiki MD files
+          path: OTAPI.Patcher/bin/Debug/net9.0/*.mfw.md
+
+      - name: "Publishing to GitHub Packages: ${{ matrix.profile.name }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: dotnet nuget push OTAPI.Patcher/bin/Debug/net9.0/${{ matrix.profile.package_path }} --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key "$GITHUB_TOKEN" --skip-duplicate
